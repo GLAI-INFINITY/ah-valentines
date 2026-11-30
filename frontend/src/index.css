@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --text: #6b6375;
+    --text-h: #08060d;
+    --bg: #fff;
+    --border: #e5e4e7;
+    --accent: #ec4899;
+    --accent-bg: rgba(236, 72, 153, 0.1);
+    --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    --sans: 'Inter', system-ui, sans-serif;
+    --heading: 'Playfair Display', Georgia, serif;
+    --mono: ui-monospace, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #9ca3af;
+      --text-h: #f3f4f6;
+      --bg: #16171d;
+      --border: #2e303a;
+      --accent: #f472b6;
+      --accent-bg: rgba(244, 114, 182, 0.15);
+      --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    }
+  }
+
+  * {
+    @apply border-valentine-200 dark:border-valentine-800;
+  }
+
+  body {
+    @apply bg-valentine-50 dark:bg-valentine-950 text-valentine-900 dark:text-valentine-100;
+    font-family: var(--sans);
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--heading);
+    @apply text-valentine-900 dark:text-valentine-100 font-medium;
+  }
+
+  h1 {
+    @apply text-4xl md:text-5xl lg:text-6xl leading-tight;
+  }
+
+  h2 {
+    @apply text-2xl md:text-3xl leading-snug;
+  }
+
+  h3 {
+    @apply text-xl md:text-2xl leading-snug;
+  }
+
+  a {
+    @apply text-valentine-600 dark:text-valentine-400 hover:text-valentine-700 dark:hover:text-valentine-300 transition-colors;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  input, textarea, select {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2.5 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-valentine-600 text-white hover:bg-valentine-700 focus:ring-valentine-500 shadow-sm;
+  }
+
+  .btn-secondary {
+    @apply btn bg-valentine-100 text-valentine-700 hover:bg-valentine-200 focus:ring-valentine-400 dark:bg-valentine-800 dark:text-valentine-200 dark:hover:bg-valentine-700;
+  }
+
+  .btn-outline {
+    @apply btn border-2 border-valentine-600 text-valentine-600 hover:bg-valentine-50 dark:hover:bg-valentine-900 focus:ring-valentine-500;
+  }
+
+  .btn-ghost {
+    @apply btn text-valentine-600 hover:bg-valentine-100 dark:hover:bg-valentine-800 focus:ring-valentine-500;
+  }
+
+  .btn-danger {
+    @apply btn bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500;
+  }
+
+  .input {
+    @apply w-full px-4 py-2.5 rounded-lg border border-valentine-200 dark:border-valentine-700 bg-white dark:bg-valentine-900 text-valentine-900 dark:text-valentine-100 placeholder-valentine-400 dark:placeholder-valentine-500 focus:outline-none focus:ring-2 focus:ring-valentine-500 focus:border-transparent transition-all duration-200;
+  }
+
+  .input-error {
+    @apply border-rose-500 focus:ring-rose-500;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-valentine-700 dark:text-valentine-300 mb-1.5;
+  }
+
+  .card {
+    @apply bg-white dark:bg-valentine-900 rounded-xl shadow-sm border border-valentine-100 dark:border-valentine-800 overflow-hidden;
+  }
+
+  .card-hover {
+    @apply card hover:shadow-md hover:border-valentine-200 dark:hover:border-valentine-700 transition-shadow duration-200;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply badge bg-valentine-100 text-valentine-700 dark:bg-valentine-800 dark:text-valentine-300;
+  }
+
+  .badge-success {
+    @apply badge bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400;
+  }
+
+  .badge-warning {
+    @apply badge bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400;
+  }
+
+  .badge-danger {
+    @apply badge bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400;
+  }
+
+  .container-main {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .page-section {
+    @apply py-12 md:py-16 lg:py-20;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Custom scrollbar for webkit */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-valentine-100 dark:bg-valentine-900;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-valentine-300 dark:bg-valentine-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-valentine-400 dark:bg-valentine-600;
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  @apply outline-none ring-2 ring-valentine-500 ring-offset-2 ring-offset-white dark:ring-offset-valentine-950;
+}

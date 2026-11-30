@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  username      String    @unique
+  email         String    @unique
+  passwordHash  String
+  displayName   String?   // Real name (hidden until reveal consent)
+  isAdmin       Boolean   @default(false)
+  isSuspended   Boolean   @default(false)
+  suspendedAt   DateTime?
+  suspendedReason String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  profile           Profile?
+  matchesAsUser1    Match[]   @relation("UserMatches1")
+  matchesAsUser2    Match[]   @relation("UserMatches2")
+  sentRequests      ChatRequest[] @relation("SentRequests")
+  receivedRequests  ChatRequest[] @relation("ReceivedRequests")
+  messages          Message[] @relation("UserMessages")
+  blocks            Block[]   @relation("Blocker")
+  blockedBy         Block[]   @relation("Blocked")
+  reports           Report[]  @relation("Reporter")
+  reportedIn        Report[]  @relation("ReportedUser")
+  revealConsents    RevealConsent[] @relation("UserRevealConsents")
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio         String?  @db.Text
+  interests   String[] // Array of interest tags
+  avatarUrl   String?  // Optional avatar (not real photo)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Match {
+  id          String   @id @default(cuid())
+  user1Id     String
+  user2Id     String
+  user1       User     @relation("UserMatches1", fields: [user1Id], references: [id])
+  user2       User     @relation("UserMatches2", fields: [user2Id], references: [id])
+  status      MatchStatus @default(PENDING)
+  matchedAt   DateTime @default(now())
+  endedAt     DateTime?
+  endedBy     String?  // userId who ended it
+  endReason   String?
+
+  @@unique([user1Id, user2Id])
+  @@index([user1Id, status])
+  @@index([user2Id, status])
+}
+
+enum MatchStatus {
+  PENDING
+  ACTIVE
+  ENDED
+}
+
+model ChatRequest {
+  id          String           @id @default(cuid())
+  fromUserId  String
+  toUserId    String
+  fromUser    User             @relation("SentRequests", fields: [fromUserId], references: [id])
+  toUser      User             @relation("ReceivedRequests", fields: [toUserId], references: [id])
+  status      ChatRequestStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  @@unique([fromUserId, toUserId])
+  @@index([toUserId, status])
+}
+
+enum ChatRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  matchId     String
+  senderId    String
+  sender      User     @relation("UserMessages", fields: [senderId], references: [id])
+  content     String   @db.Text
+  createdAt   DateTime @default(now())
+  readAt      DateTime?
+
+  @@index([matchId, createdAt])
+}
+
+model Block {
+  id          String   @id @default(cuid())
+  blockerId   String
+  blockedId   String
+  blocker     User     @relation("Blocker", fields: [blockerId], references: [id])
+  blocked     User     @relation("Blocked", fields: [blockedId], references: [id])
+  reason      String?
+  createdAt   DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+}
+
+model Report {
+  id          String        @id @default(cuid())
+  reporterId  String
+  reportedId  String
+  reporter    User          @relation("Reporter", fields: [reporterId], references: [id])
+  reported    User          @relation("ReportedUser", fields: [reportedId], references: [id])
+  reason      ReportReason
+  details     String?       @db.Text
+  status      ReportStatus  @default(PENDING)
+  createdAt   DateTime      @default(now())
+  resolvedAt  DateTime?
+  resolvedBy  String?       // admin userId
+  resolution  String?
+
+  @@index([reportedId, status])
+}
+
+enum ReportReason {
+  HARASSMENT
+  INAPPROPRIATE_CONTENT
+  SPAM
+  FAKE_PROFILE
+  SAFETY_CONCERN
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+model RevealConsent {
+  id        String   @id @default(cuid())
+  matchId   String
+  userId    String
+  user      User     @relation("UserRevealConsents", fields: [userId], references: [id])
+  consented Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([matchId, userId])
+}
+
+model EventSettings {
+  id                String   @id @default("singleton")
+  registrationOpen  Boolean  @default(true)
+  matchingEnabled   Boolean  @default(false)
+  maxMatchesPerUser Int      @default(1)
+  chatRequestExpiry Int      @default(24) // hours
+  updatedAt         DateTime @updatedAt
+}
